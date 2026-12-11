@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-11 22:13:04",
+  "generated_at": "2026-12-11 23:11:49",
   "source_file": "config/strategy_manual.yaml",
   "meta": {
     "title": "总策略",
@@ -1001,7 +1001,7 @@
         {
           "item": "生产口径切到精确 PIT",
           "status": "已生效",
-          "conclusion": "已切换。生产缓存为 weekly_feature_cache_pit_v2，可见性判据 actual_disclosure <= 决策截止日（缺失时回退法定披露截止日）；两处入口均带 --pit。因此所有历史绩效均已是精确 PIT 口径，不再需要\"标注含 PIT 污染\"的旧提示。",
+          "conclusion": "已切换但**并未完全精确**。生产缓存为 weekly_feature_cache_pit_v2，可见性判据是 actual_disclosure <= 决策截止日；**但披露日历（data/strategy/filing_calendar_official.csv）此前只覆盖 2023–2026，2010–2022 的每周都只能回退到法定披露截止日**。2026-12-11 实测：对 2011-04-29 这一周，按法定截止日只能看到 2010 三季报，而按真实披露日有 83% 的公司一季报已公布、12% 年报已公布——历史财报因此系统性滞后 1–2 期。故\"所有历史绩效均已是精确 PIT 口径\"不成立；2010–2022 的 PIT 口径修正（补拉 CNINFO 实际披露日）正在进行，完成后需重跑该区间。",
           "source": "scripts/_ds_pit_switch.sh:22、scripts/_ds_mengda_prep.py:169、config/backtest_params.yaml:experiment"
         },
         {
