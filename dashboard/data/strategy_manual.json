@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-27 23:42:45",
+  "generated_at": "2026-12-12 10:28:25",
   "source_file": "config/strategy_manual.yaml",
   "meta": {
     "title": "总策略",
@@ -50,6 +50,11 @@
         "name": "单票 / 总仓上限",
         "value": "单票 25% / 总仓 90% / 行业 30% / 最多 **30 只**（2026-11-23 起；此前 15 只。起因：实盘试点实际持 28 只，名义红线在实况里不成立）",
         "source": "config/position_params.yaml:limits"
+      },
+      {
+        "name": "现金与费率口径（对外表述必须带）",
+        "value": "回测引擎不计现金利息（现金按 0% 收益），成交成本为费率口径（加权 18.02 bps，无 VWAP 冲击）。按平均约 53% 现金、货币基金约 2%/年计，真实账户应比回测多约 +1%/年（15.5 年约 +0.15 log，相当于现有超额 +0.648 log 的 23%）。**引用收益数字时必须同时声明这一口径。**",
+        "source": "reports/COST_BPS_20261210.md、reports/ALPHA_BY_STATE_20261210.md"
       }
     ],
     "experiment": {
@@ -996,8 +1001,8 @@
         {
           "item": "生产口径切到精确 PIT",
           "status": "已生效",
-          "conclusion": "已切换。生产缓存为 weekly_feature_cache_pit_v2，可见性判据 actual_disclosure <= 决策截止日（缺失时回退法定披露截止日）；两处入口均带 --pit。因此所有历史绩效均已是精确 PIT 口径，不再需要\"标注含 PIT 污染\"的旧提示。",
-          "source": "scripts/_ds_pit_switch.sh:22、scripts/_ds_mengda_prep.py:169、config/backtest_params.yaml:experiment"
+          "conclusion": "已切换，且**披露日历缺口已于 2026-12-12 补齐**。原先 filing_calendar_official.csv 只覆盖 2023–2026，2010–2022 只能回退法定截止日——12 周审计实测该口径命中率仅 14.7%、滞后 40.3%（旧缓存 88.8% 命中/6.7% 回看）。已从巨潮补抓 2010–2022 实际披露日（52 个任务、9,220 页），合并后 182,665 行，本机与计算集群 sha256 逐字节一致（备份 filing_calendar_official.bak_20261212_064502.csv）。**验收**：重建缓存 v6 在 2011-04-29 与 2012-04-27 两个决策周命中 98.0%、回看 1.0%（同口径下旧缓存 83.7%/4.0%）。⚠️ 但**口径正确 ≠ 绩效更好**：新旧缓存五年差 26.83pp 中 61% 集中在 2015 一年，其中约六成来自一只 B 股（900950）单月 +138% 的单票事件；同窗口同参数剔除 B 股后差从 26.83pp 降到 20.69pp。另有一条未修的口径断层：历史缓存的 phase4 取前 15 用 total_score（技术面），而生产自 2026-11-21 起用 adjusted_score（基本面），故历史回测与当前生产不是同一口径。",
+          "source": "reports/VISIBILITY_12WEEK_20261212.md、reports/RANK_KEY_ROOTCAUSE_20261212.md、reports/CALIBER_SENSITIVITY_20261212.md"
         },
         {
           "item": "长窗口径对照（189 周 现行 vs 精确 PIT）",
